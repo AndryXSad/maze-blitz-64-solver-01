@@ -12,7 +12,8 @@ and no bounds checks are needed: the wall ring stops every step. Walls are
 pre-marked as visited with a single C-speed bytes.translate, so the inner
 loop only tests one byte per neighbour and never touches a dict, a set, or
 a coordinate pair. Distances live in one plain int list, written once per
-cell when it is first claimed.
+cell when it is first claimed. One fast path up front: if E sits next to S
+the answer is 1 with no search at all.
 """
 
 import os
@@ -31,6 +32,9 @@ def _solve(g, W, s, e):
     dist = [0] * len(g)
     seen[s] = 1
     seen[e] = 2
+    # Fast path: E adjacent to S needs no search (seen[e] is the only 2).
+    if seen[s - 1] == 2 or seen[s + 1] == 2 or seen[s - W] == 2 or seen[s + W] == 2:
+        return 1
     fs = [s]
     fe = [e]
     ds = 0
@@ -142,9 +146,9 @@ def _solve(g, W, s, e):
 
 
 def main():
-    names = [n for n in os.listdir(_IN_DIR) if n.endswith(".in")]
+    names = sorted(n for n in os.listdir(_IN_DIR) if n.endswith(".in"))
     if not names:
-        names = os.listdir(_IN_DIR)
+        names = sorted(os.listdir(_IN_DIR))
     name = names[0]
     with open(os.path.join(_IN_DIR, name), "rb") as f:
         data = f.read()
